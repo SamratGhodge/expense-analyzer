@@ -2,8 +2,11 @@
 
 Expense Analyzer is a React + Vite web application for personal expense tracking, budgeting, subscriptions, and insights.
 
+**Live demo:** https://samratghodge.github.io/expense-analyzer/ (choose "Try the demo", no account needed)
+
 ## Features
 
+- Demo mode with sample data, which also works when Supabase is not configured
 - Email/password and OTP authentication (Supabase Auth)
 - Protected dashboard and finance routes
 - Transaction views and statement import flow
@@ -39,6 +42,20 @@ Never commit real secrets to the repository.
 npm install
 npm run dev
 ```
+
+## Tests
+
+```bash
+npm test
+```
+
+The tests cover statement parsing, categorization, dates and the forecast.
+
+## Known limits
+
+- Categories come from a keyword list, so unknown merchants go to "Other".
+- The forecast is a weighted moving average of past months. It does not model seasonality.
+- PDF statements are not supported, only CSV and text exports.
 
 ## Build
 

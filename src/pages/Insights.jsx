@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { supabase } from '../supabaseClient';
 import { useAuth } from '../context/AuthContext';
 import { generateRecommendations } from '../utils/recommendations';
+import { weightedMovingAverage } from '../utils/prediction';
 
 function Insights() {
   const { user } = useAuth();
@@ -124,20 +125,11 @@ function Insights() {
     }
   }
 
-  let predictedAmount = null;
+  const predictedAmount = weightedMovingAverage(predictionMonths);
   let trendText = '';
 
   if (predictionMonths.length >= 2) {
     const n = predictionMonths.length;
-    let weightedSum = 0;
-    let weightTotal = 0;
-    for (let i = 0; i < n; i++) {
-      const weight = i + 1;
-      weightedSum += weight * predictionMonths[i];
-      weightTotal += weight;
-    }
-    predictedAmount = Math.round(weightedSum / weightTotal);
-
     const mid = Math.floor(n / 2);
     const firstHalfAvg =
       predictionMonths.slice(0, mid).reduce((s, v) => s + v, 0) / mid;

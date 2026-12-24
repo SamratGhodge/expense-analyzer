@@ -35,7 +35,7 @@ const CATEGORY_KEYWORDS = {
     'amazon', 'flipkart', 'myntra', 'ajio', 'meesho', 'zara', 'h&m',
     'clothing', 'apparel', 'retail', 'croma', 'reliance digital', 'store',
     'electronics', 'footwear', 'decathlon', 'shopee', 'nykaa', 'trends',
-    'max fashion', 'lifestyle', 'shop', 'mart', 'mall'
+    'max fashion', 'lifestyle', 'shoppers stop', 'shop', 'mart', 'mall'
   ],
   Entertainment: [
     'netflix', 'spotify', 'prime video', 'hotstar', 'disney', 'bookmyshow',
@@ -53,14 +53,28 @@ export function inferCategory(text) {
   if (!text) return 'Other';
   const lower = text.toLowerCase();
 
+  // The longest matching keyword wins, so "prime video" beats "amazon"
+  let best = { category: 'Other', length: 0 };
   for (const [category, keywords] of Object.entries(CATEGORY_KEYWORDS)) {
-    for (const kw of keywords) {
-      if (lower.includes(kw)) {
-        return category;
+    for (const raw of keywords) {
+      const keyword = raw.trim();
+      if (keyword.length > best.length && matchesKeyword(lower, keyword)) {
+        best = { category, length: keyword.length };
       }
     }
   }
-  return 'Other';
+  return best.category;
+}
+
+/**
+ * Short keywords must match a whole word, otherwise "tea" matches "steam" and
+ * "ola" matches "cola". Longer ones may sit inside joined narrations such as
+ * "UPISWIGGYINSTAMART".
+ */
+function matchesKeyword(lower, keyword) {
+  if (keyword.length >= 6) return lower.includes(keyword);
+  const escaped = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(^|[^a-z0-9])${escaped}s?($|[^a-z0-9])`).test(lower);
 }
 
 /**
@@ -80,7 +94,7 @@ export function inferPaymentMode(text) {
     return 'UPI';
   }
   if (
-    lower.includes('pos') || lower.includes('e-com') || lower.includes('card') ||
+    /(^|[^a-z])pos($|[^a-z])/.test(lower) || lower.includes('e-com') || lower.includes('card') ||
     lower.includes('visa') || lower.includes('mastercard') || lower.includes('debit card') ||
     lower.includes('credit card') || lower.includes('atm wdl') || lower.includes('rupay')
   ) {
@@ -103,6 +117,15 @@ const MONTH_NAMES = {
  * @returns {string|null} ISO date string (YYYY-MM-DD) or null if unparseable
  */
 export function parseBankDate(rawDate) {
+  const iso = readBankDate(rawDate);
+  if (!iso) return null;
+  // Reject dates that do not exist, such as 31 February
+  const [y, m, d] = iso.split('-').map(Number);
+  const real = new Date(Date.UTC(y, m - 1, d));
+  return real.getUTCMonth() === m - 1 && real.getUTCDate() === d ? iso : null;
+}
+
+function readBankDate(rawDate) {
   if (!rawDate) return null;
   // Clean string and strip any trailing timestamp (e.g. "24/08/2026 14:30:00" -> "24/08/2026")
   let str = String(rawDate).trim();
@@ -356,20 +379,17 @@ export function parseBankStatement(content) {
 
     let debitAmount = 0;
 
-    if (debitCol !== -1 && row[debitCol]) {
+    if (debitCol !== -1) {
+      // An empty debit cell means money came in, so the row is not an expense
       const debitRes = extractAmount(row[debitCol], rawType);
       if (debitRes.isDebit) {
         debitAmount = debitRes.amount;
-      }
-    } else if (amountCol !== -1 && row[amountCol]) {
-      const amtRes = extractAmount(row[amountCol], rawType);
-      if (amtRes.isDebit) {
-        debitAmount = amtRes.amount;
       }
     } else {
       // Search columns for any numeric value that isn't the date or balance
       for (let c = 0; c < row.length; c++) {
         if (c === dateCol || c === descCol || c === creditCol) continue;
+        if (parseBankDate(row[c])) continue; // a second date column is not an amount
         const testRes = extractAmount(row[c], rawType);
         if (testRes.isDebit && testRes.amount > 0) {
           debitAmount = testRes.amount;

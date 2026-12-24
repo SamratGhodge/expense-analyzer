@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { supabase } from '../supabaseClient';
+import { onDemoChange } from '../demoClient';
 
 const AuthContext = createContext(null);
 
@@ -21,7 +22,14 @@ export function AuthProvider({ children }) {
       }
     );
 
-    return () => subscription.unsubscribe();
+    const stopDemoListener = onDemoChange((_event, session) => {
+      setUser(session?.user ?? null);
+    });
+
+    return () => {
+      subscription.unsubscribe();
+      stopDemoListener();
+    };
   }, []);
 
   return (

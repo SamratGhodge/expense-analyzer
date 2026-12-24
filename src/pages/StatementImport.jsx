@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { supabase } from '../supabaseClient';
 import { useAuth } from '../context/AuthContext';
 import { parseBankStatement } from '../utils/statementParser';
-import { sanitizeText, sanitizeForCSV } from '../utils/security';
+import { sanitizeText } from '../utils/security';
 
 const CATEGORIES = ['Food', 'Transport', 'Bills', 'Shopping', 'Entertainment', 'Other'];
 

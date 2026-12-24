@@ -542,8 +542,48 @@
 
 /* ---- Responsive (basic) ---- */
 @media (max-width: 768px) {
+  .app-body {
+    flex-direction: column;
+  }
   .sidebar {
+    position: sticky;
+    top: 52px;
+    bottom: auto;
+    z-index: 90;
+    width: 100%;
+    padding: 0;
+    overflow-x: auto;
+    border-right: none;
+    border-bottom: 1px solid #dddddd;
+  }
+  .sidebar ul {
+    display: flex;
+  }
+  .sidebar ul li {
+    flex: none;
+    margin: 0;
+  }
+  .sidebar ul li a {
+    padding: 12px 14px;
+    border-left: none;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+  }
+  .sidebar ul li a.active {
+    border-bottom-color: #2e6db4;
+  }
+  .main-content {
+    min-width: 0;
+    width: 100%;
+  }
+  .navbar {
+    padding: 0 14px;
+  }
+  .navbar .nav-right span {
     display: none;
+  }
+  .navbar .nav-right .logout-btn {
+    white-space: nowrap;
   }
   .main-content {
     margin-left: 0;
@@ -558,4 +598,32 @@
   .txn-form-grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* ---- Demo ---- */
+.demo-box {
+  text-align: center;
+  margin: 4px 0 20px;
+}
+
+.demo-box .btn-primary {
+  width: 100%;
+  padding: 11px 18px;
+  font-size: 15px;
+}
+
+.demo-box p {
+  margin-top: 8px;
+  font-size: 13px;
+  color: #666666;
+}
+
+.demo-note {
+  background: #fff8e5;
+  border: 1px solid #f0d999;
+  border-radius: 3px;
+  color: #6b5310;
+  font-size: 13px;
+  padding: 9px 14px;
+  margin-bottom: 16px;
 }

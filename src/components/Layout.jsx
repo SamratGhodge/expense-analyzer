@@ -1,5 +1,6 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
+import { isDemoActive } from '../demoClient';
 import { useAuth } from '../context/AuthContext';
 
 function Layout() {
@@ -18,7 +19,9 @@ function Layout() {
         <div className="brand">Expense Analyzer</div>
         <div className="nav-right">
           <span>{user?.email || 'user'}</span>
-          <button className="logout-btn" onClick={handleLogout}>Logout</button>
+          <button className="logout-btn" onClick={handleLogout}>
+            {isDemoActive() ? 'Exit demo' : 'Logout'}
+          </button>
         </div>
       </nav>
 
@@ -66,6 +69,11 @@ function Layout() {
 
         {/* Page content */}
         <main className="main-content">
+          {isDemoActive() && (
+            <div className="demo-note">
+              You are viewing sample data. Changes disappear when you refresh the page.
+            </div>
+          )}
           <Outlet />
         </main>
       </div>

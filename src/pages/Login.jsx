@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { supabase } from '../supabaseClient';
+import { supabase, isSupabaseConfigured } from '../supabaseClient';
+import { startDemo } from '../demoClient';
 import { validatePasswordStrength, sanitizeText } from '../utils/security';
 
 function Login() {
@@ -33,6 +34,11 @@ function Login() {
     }
     return () => clearInterval(timer);
   }, [cooldown]);
+
+  const handleDemo = () => {
+    startDemo();
+    navigate('/dashboard');
+  };
 
   // Sync profile helper
   const syncProfile = async (userObj) => {
@@ -247,8 +253,17 @@ function Login() {
         {error && <div className="alert-error">{error}</div>}
         {message && <div className="alert-success">{message}</div>}
 
-        {/* Step 1: Credentials Form */}
         {step === 'credentials' && (
+          <div className="demo-box">
+            <button type="button" className="btn-primary" onClick={handleDemo}>
+              Try the demo
+            </button>
+            <p>Opens with sample data. No account needed.</p>
+          </div>
+        )}
+
+        {/* Step 1: Credentials Form */}
+        {step === 'credentials' && isSupabaseConfigured && (
           <>
             {/* Mode navigation tabs */}
             <div className="auth-nav-tabs">
